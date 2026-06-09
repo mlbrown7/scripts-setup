@@ -1,34 +1,57 @@
-function Docker-ListAllContainers{
-    docker ps -a --format "table{{.ID}}\t{{.Names}}\t{{.Image}}\t{{.RunningFor}}\t{{.Status}}"
+# ============================================================
+# profile-snippets.ps1 — PowerShell profile additions
+#
+# Append to your profile once:
+#   Get-Content C:\rabble\github\rabble-development\profile-snippets.ps1 | Add-Content $PROFILE
+#
+# Or open your profile manually and paste:
+#   notepad $PROFILE
+# ============================================================
+
+
+# --- oh-my-posh ---
+oh-my-posh --init --shell pwsh --config C:\Users\mlbro\source\matt-github\scripts-setup\posh-matt.omp.json | Invoke-Expression
+
+
+# --- Docker ---
+
+function Docker-ListAllContainers {
+    docker ps -a --format "table{{.ID}}`t{{.Names}}`t{{.Image}}`t{{.RunningFor}}`t{{.Status}}"
 }
 Set-Alias d-ps Docker-ListAllContainers
 
-function Docker-StartMyContainers{
-    docker start activemq
-    docker start postgres12
+function Docker-RabbleStart {
+    docker start localstack
+    docker start postgres-rabble
+    Write-Host "Containers started."
+	& "C:\rabble-source\rabble-development\init-rabble-localstack.ps1"
 }
-Set-Alias d-start Docker-StartMyContainers
+Set-Alias d-rabble Docker-RabbleStart
 
-function Docker-StopMyContainers{
-    docker stop activemq
-    docker stop postgres12
+function Docker-RabbleStop {
+    docker stop localstack
+    docker stop postgres-rabble
 }
-Set-Alias d-stop Docker-StopMyContainers
+Set-Alias d-rabble-stop Docker-RabbleStop
 
-function git-fetch {
+
+# --- AWS CLI pointed at LocalStack ---
+# Uses the 'rabblelocal' profile configured by 04-aws-configure.ps1
+
+function laws {
+    aws @args --profile rabblelocal --endpoint-url http://localhost:4566
+}
+
+
+# --- Git ---
+
+function Git-FetchAll {
     git fetch -p
 }
-Set-Alias fetch git-fetch
+Set-Alias git-fetch Git-FetchAll
 
-function git-pull {
+function Git-PullClean {
     git pull
     git clean -f -d
 }
-Set-Alias pull git-pull
-
-function localstack-aws {
-    docker exec --name aws-cli -it amazon/aws --endpoint-url=http://localhost:4566 $args
-}
-Set-Alias local-aws localstack-aws
-
-oh-my-posh --init --shell pwsh --config c:\source\matt\scripts\posh-matt.omp.json | Invoke-Expression
+Set-Alias git-pull Git-PullClean
